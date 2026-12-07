@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecurePass - Générateur de mots de passe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <div class="logo" aria-hidden="true">🔐</div>
+      <h1>Secure<span>Pass</span></h1>
+      <p class="subtitle">Générateur de mots de passe aléatoires</p>
+    </header>
+
+    <!-- Zone d'affichage du mot de passe -->
+    <section class="output">
+      <input type="text" id="password" readonly placeholder="Cliquez sur « Générer »" aria-label="Mot de passe généré">
+      <button id="copyBtn" class="icon-btn" title="Copier le mot de passe" aria-label="Copier">
+        <span class="icon">📋</span>
+      </button>
+    </section>
+
+    <!-- Indicateur de force -->
+    <section class="strength">
+      <div class="strength-bar"><div id="strengthFill"></div></div>
+      <div class="strength-info">
+        <span>Force : <strong id="strengthText">—</strong></span>
+        <span id="entropyText"></span>
+      </div>
+    </section>
+
+    <!-- Critères -->
+    <section class="options">
+      <div class="length-row">
+        <label for="length">Longueur</label>
+        <output id="lengthValue">12</output>
+      </div>
+      <input type="range" id="length" min="4" max="32" value="12">
+
+      <label class="check"><input type="checkbox" id="uppercase" checked><span class="box"></span> Majuscules (A-Z)</label>
+      <label class="check"><input type="checkbox" id="lowercase" checked><span class="box"></span> Minuscules (a-z)</label>
+      <label class="check"><input type="checkbox" id="numbers" checked><span class="box"></span> Chiffres (0-9)</label>
+      <label class="check"><input type="checkbox" id="symbols"><span class="box"></span> Symboles (!@#$%...)</label>
+      <label class="check"><input type="checkbox" id="ambiguous"><span class="box"></span> Exclure les caractères ambigus (O, 0, l, 1, I)</label>
+    </section>
+
+    <p id="error" class="error" role="alert"></p>
+
+    <button id="generateBtn" class="generate">Générer un mot de passe</button>
+  </main>
+
+  <!-- Notification de copie -->
+  <div id="toast" class="toast" role="status" aria-live="polite">✅ Mot de passe copié !</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
