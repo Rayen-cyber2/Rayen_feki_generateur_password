@@ -135,3 +135,99 @@ function animatePassword(finalPassword, pool) {
   void passwordInput.offsetWidth; // force le redémarrage de l'animation
   passwordInput.classList.add("flash");
 }
+// ---------- Gestion de l'erreur ----------
+function showError(message) {
+  errorMsg.textContent = message;
+  errorMsg.classList.remove("shake");
+  void errorMsg.offsetWidth;
+  errorMsg.classList.add("shake");
+}
+
+function clearError() {
+  errorMsg.textContent = "";
+}
+
+// ---------- Action : générer ----------
+function handleGenerate() {
+  const sets = getSelectedSets();
+
+  if (sets.length === 0) {
+    showError("⚠️ Choisissez au moins un type de caractères.");
+    return;
+  }
+  clearError();
+
+  const length = parseInt(lengthSlider.value, 10);
+  const pool = sets.join("");
+  const password = generatePassword(length, sets);
+
+  animatePassword(password, pool);
+  evaluateStrength(length, pool.length);
+}
+
+// ---------- Action : copier ----------
+async function copyPassword() {
+  const password = passwordInput.value;
+  if (!password) {
+    showError("⚠️ Générez d'abord un mot de passe.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(password);
+  } catch (e) {
+    // Solution de secours pour les anciens navigateurs
+    passwordInput.select();
+    document.execCommand("copy");
+    window.getSelection().removeAllRanges();
+  }
+
+  // Feedback visuel
+  copyBtn.classList.add("copied");
+  copyBtn.querySelector(".icon").textContent = "✔️";
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+    copyBtn.classList.remove("copied");
+    copyBtn.querySelector(".icon").textContent = "📋";
+  }, 1800);
+}
+
+// ---------- Effet ripple sur le bouton ----------
+function createRipple(event) {
+  const button = event.currentTarget;
+  const rect = button.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+
+  const circle = document.createElement("span");
+  circle.classList.add("ripple");
+  circle.style.width = circle.style.height = size + "px";
+  circle.style.left = event.clientX - rect.left - size / 2 + "px";
+  circle.style.top = event.clientY - rect.top - size / 2 + "px";
+
+  button.appendChild(circle);
+  setTimeout(() => circle.remove(), 600);
+}
+
+// ---------- Événements ----------
+generateBtn.addEventListener("click", (e) => {
+  createRipple(e);
+  handleGenerate();
+});
+
+copyBtn.addEventListener("click", copyPassword);
+
+lengthSlider.addEventListener("input", () => {
+  lengthValue.textContent = lengthSlider.value;
+  lengthValue.classList.remove("bump");
+  void lengthValue.offsetWidth;
+  lengthValue.classList.add("bump");
+});
+
+// Effacer l'erreur dès que l'utilisateur modifie un critère
+Object.values(checkboxes).forEach(cb => cb.addEventListener("change", clearError));
+
+// Générer un premier mot de passe au chargement de la page
+handleGenerate();
