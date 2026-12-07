@@ -85,3 +85,53 @@ function generatePassword(length, sets) {
   // 3) Mélanger pour que les caractères garantis ne soient pas toujours au début
   return shuffle(result).join("");
 }
+
+// ---------- Force du mot de passe ----------
+function evaluateStrength(length, poolSize) {
+  // Entropie = longueur x log2(taille de l'alphabet)
+  const entropy = length * Math.log2(poolSize);
+  let label, color, percent;
+
+  if (entropy < 40) {
+    label = "Faible"; color = "var(--weak)"; percent = 25;
+  } else if (entropy < 60) {
+    label = "Moyen"; color = "var(--medium)"; percent = 50;
+  } else if (entropy < 80) {
+    label = "Fort"; color = "var(--strong)"; percent = 75;
+  } else {
+    label = "Très fort"; color = "var(--very-strong)"; percent = 100;
+  }
+
+  strengthFill.style.width = percent + "%";
+  strengthFill.style.background = color;
+  strengthText.textContent = label;
+  entropyText.textContent = Math.round(entropy) + " bits";
+}
+
+// ---------- Animation « déchiffrement » ----------
+function animatePassword(finalPassword, pool) {
+  clearInterval(animationTimer);
+  let step = 0;
+  const totalSteps = 12;
+
+  animationTimer = setInterval(() => {
+    step++;
+    // On révèle progressivement les vrais caractères de gauche à droite
+    const revealed = Math.floor((step / totalSteps) * finalPassword.length);
+    let display = finalPassword.slice(0, revealed);
+    for (let i = revealed; i < finalPassword.length; i++) {
+      display += randomChar(pool);
+    }
+    passwordInput.value = display;
+
+    if (step >= totalSteps) {
+      clearInterval(animationTimer);
+      passwordInput.value = finalPassword;
+    }
+  }, 40);
+
+  // Petit flash autour du champ
+  passwordInput.classList.remove("flash");
+  void passwordInput.offsetWidth; // force le redémarrage de l'animation
+  passwordInput.classList.add("flash");
+}
